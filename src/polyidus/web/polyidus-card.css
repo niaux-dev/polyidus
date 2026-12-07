@@ -1,0 +1,68 @@
+/* Polyidus flip card. Themable through the --pcard-* custom properties; light and dark follow
+   prefers-color-scheme, or set data-theme="light|dark" on the card or any ancestor. */
+.pcard {
+  --pcard-ink:#282C30; --pcard-muted:#5F676F; --pcard-line:#D9DDE1; --pcard-accent:#F57816;
+  --pcard-paper:#FFFFFF; --pcard-face:#F6F7F8; --pcard-figure:#FFFFFF; --pcard-ring:#858D94;
+  --pcard-mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pcard-min-height:0px;
+  container-type:inline-size; perspective:1600px; color:var(--pcard-ink);
+  font:13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align:left;
+}
+@media (prefers-color-scheme: dark) {
+  .pcard:not([data-theme="light"]):not([data-theme="light"] .pcard) {
+    --pcard-ink:#F1F3F5; --pcard-muted:#AAB4BE; --pcard-line:#2A2F36; --pcard-accent:#FF891C;
+    --pcard-paper:#101318; --pcard-face:#171B21; --pcard-ring:#AAB4BE;
+  }
+}
+[data-theme="dark"] .pcard, .pcard[data-theme="dark"] {
+  --pcard-ink:#F1F3F5; --pcard-muted:#AAB4BE; --pcard-line:#2A2F36; --pcard-accent:#FF891C;
+  --pcard-paper:#101318; --pcard-face:#171B21; --pcard-ring:#AAB4BE;
+}
+.pcard *, .pcard *::before, .pcard *::after { box-sizing:border-box; }
+.pcard a { color:inherit; text-decoration-color:var(--pcard-accent); text-underline-offset:2px; }
+.pcard code { font-family:var(--pcard-mono); font-size:.92em; }
+.pcard-inner { position:relative; height:100%; min-height:var(--pcard-min-height);
+  transition:transform .6s, min-height .3s; transform-style:preserve-3d; }
+.pcard.is-flipped .pcard-inner { transform:rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) { .pcard-inner { transition:none; } }
+.pcard-face { backface-visibility:hidden; -webkit-backface-visibility:hidden; background:var(--pcard-face);
+  border:1px solid var(--pcard-line); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; }
+.pcard-front { position:relative; height:100%; min-height:var(--pcard-min-height); }
+.pcard-back { position:absolute; inset:0; transform:rotateY(180deg); overflow:auto; }
+.pcard-face > header { display:flex; align-items:center; gap:8px; }
+.pcard-face h3 { margin:0; font-size:14px; font-weight:600; flex:1; min-width:0; overflow-wrap:anywhere; }
+.pcard-flip { border:0; background:none; padding:2px; margin:-2px -4px -2px 0; cursor:pointer; border-radius:6px;
+  line-height:0; color:inherit; flex:none; }
+.pcard-flip:hover, .pcard-flip:focus-visible { outline:2px solid var(--pcard-accent); }
+.pcard-flip svg { width:30px; height:30px; display:block; }
+.pi-eye { stroke:var(--pcard-ink); } .pi-ring { stroke:var(--pcard-ring); } .pi-acc { stroke:var(--pcard-accent); }
+.pi-pupil { fill:var(--pcard-paper); }
+.pcard-fig { flex:1; display:flex; align-items:center; justify-content:center; background:var(--pcard-figure);
+  border:1px solid var(--pcard-line); border-radius:4px; margin:8px 0 6px; overflow:hidden; }
+a.pcard-fig:hover { border-color:var(--pcard-accent); }
+.pcard-fig img, .pcard-fig svg { max-width:100%; max-height:100%; height:auto; display:block; }
+.pcard-face > footer { font-family:var(--pcard-mono); font-size:11px; color:var(--pcard-muted);
+  display:flex; flex-wrap:wrap; gap:2px 8px; }
+.pcard[data-level="internal"] .pcard-front > footer .pcard-level,
+.pcard[data-level="restricted"] .pcard-front > footer .pcard-level { color:var(--pcard-accent); }
+.pcard dl { display:grid; grid-template-columns:72px 1fr; gap:5px 10px; margin:8px 0; font-size:12px; flex:1; align-content:start; }
+.pcard dt { font-family:var(--pcard-mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em;
+  color:var(--pcard-muted); padding-top:2px; }
+.pcard dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+.pcard dd ul, .pcard dd ol { margin:0; padding-left:15px; }
+.pcard .pcard-log { padding-left:0; list-style:none; }
+.pcard .pcard-none, .pcard .pcard-detail { color:var(--pcard-muted); }
+.pcard .pcard-detail { font-size:11px; }
+.pcard-chip { font-family:var(--pcard-mono); font-size:10.5px; border:1px solid var(--pcard-ink); border-radius:99px;
+  padding:0 7px; display:inline-block; }
+.pcard-chip.s-extracted { border-color:var(--pcard-accent); }
+.pcard-chip.lvl-internal, .pcard-chip.lvl-restricted { background:var(--pcard-accent); border-color:var(--pcard-accent); color:#fff; }
+/* Narrow cards (a gallery row of five): labels above values, tighter faces. */
+@container (max-width: 300px) {
+  .pcard-face { padding:8px 9px; }
+  .pcard-face h3 { font-size:12.5px; }
+  .pcard-flip svg { width:26px; height:26px; }
+  .pcard dl { grid-template-columns:1fr; gap:1px; font-size:11.5px; }
+  .pcard dt { padding-top:6px; }
+  .pcard .pcard-more { display:none; }
+}
