@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Build the Polyidus GitHub Pages site: flip-card demo of rendered Mneme items.
 
-Until the Polyidus crates exist (PLAN.md, milestone 2) the figures come from the spike
-(`spike/`), committed in site/demo/ next to the Mneme items they were rendered from.
-Standard library only.
+Until the Polyidus package exists (PLAN.md, milestone 2) the figures are rendered at build time
+by the spike (`spike/polyidus_spike.py`, matplotlib + mplhep) from the Mneme items in site/demo/.
 """
 from __future__ import annotations
 
@@ -18,7 +17,16 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "site" / "assets"
 DEMO = ROOT / "site" / "demo"
 REPO = "https://github.com/niaux-dev/polyidus"
-STYLES = {"daedalus": "house look", "hep": "ROOT-like"}
+STYLES = {"daedalus": "house look", "hep": "ROOT-like, mplhep"}
+FORMATS = ("svg", "png", "pdf")
+
+
+def _spike():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("polyidus_spike", ROOT / "spike" / "polyidus_spike.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def _e(s) -> str:
@@ -97,8 +105,7 @@ def _card(name: str, item: dict, style: str, icon: str) -> str:
     title = core.get("title") or item["description"].get("title") or name
     stem = f"demo/{name}-{style}"
     lvl = item["record"]["labels"]["confidentiality"]["level"]
-    clip = f"clip-{name}-{style}"  # several figures share one page: make their ids unique
-    figure = _svg(DEMO / f"{name}-{style}.svg", title).replace('id="c"', f'id="{clip}"').replace("url(#c)", f"url(#{clip})")
+    figure = f'<img src="{stem}.svg" alt="{_e(title)}, {_e(style)} preset">'
     downloads = " · ".join(f'<a href="{stem}.{x}" download>{x.upper()}</a>' for x in ("svg", "png", "pdf")) + \
         f' · <a href="demo/{name}.mneme.json" download>Mneme</a>'
     turn = f'<button class="flip" type="button" aria-pressed="false" title="Show the record">{icon}</button>'
@@ -133,6 +140,13 @@ def build(out: Path, commit: str = "", run_url: str = "") -> Path:
     out.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ASSETS, out / "assets", dirs_exist_ok=True)
     shutil.copytree(DEMO, out / "demo", dirs_exist_ok=True)
+    spike = _spike()
+    for src in sorted(DEMO.glob("*.mneme.json")):
+        item = json.loads(src.read_text())
+        stem = src.name[: -len(".mneme.json")]
+        for style in STYLES:
+            for fmt in FORMATS:
+                (out / "demo" / f"{stem}-{style}.{fmt}").write_bytes(spike.render(item, style, fmt))
     (out / "index.html").write_text(render(commit, run_url))
     (out / ".nojekyll").write_text("")
     return out / "index.html"
@@ -187,7 +201,7 @@ main {{ max-width:1240px; margin:0 auto; padding:24px 24px 60px; }}
 .flip svg {{ width:32px; height:32px; }}
 .fig {{ flex:1; display:flex; align-items:center; justify-content:center; background:#fff; border:1px solid var(--line);
        border-radius:4px; margin:10px 0 8px; }}
-.fig svg {{ width:100%; height:auto; display:block; }}
+.fig img {{ width:100%; height:auto; display:block; }}
 .face footer {{ font-family:var(--mono); font-size:11px; color:var(--muted); }}
 .card[data-level="internal"] .front footer, .card[data-level="restricted"] .front footer {{ color:var(--accent); }}
 dl {{ display:grid; grid-template-columns:78px 1fr; gap:6px 10px; margin:10px 0; font-size:12.5px; flex:1; align-content:start; }}
@@ -219,9 +233,9 @@ footer.page .inner {{ max-width:1240px; margin:0 auto; padding:16px 24px; }}
   </div>
 </div></div>
 <main>
-<p class="note">Demo: figures rendered by the milestone-0 spike (own layout in Rust, PNG by resvg, PDF by svg2pdf)
-from three <a href="https://github.com/niaux-dev/mneme">Mneme</a> conformance items. Labels are not typeset yet
-(<code>p_T</code>); see PLAN.md for what comes next.</p>
+<p class="note">Demo: figures rendered with matplotlib (and mplhep for the <code>hep</code> preset) by the
+milestone-0 spike, from three <a href="https://github.com/niaux-dev/mneme">Mneme</a> conformance items, at every
+build of this site. See PLAN.md for what comes next.</p>
 {sections}
 </main>
 <footer class="page"><div class="inner">DAEDALUS · POLYIDUS — built {built} from {commit}{run}</div></footer>

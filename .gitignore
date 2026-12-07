@@ -1,6 +1,5 @@
 # Rust
 /target
-/spike/target
 
 # Python
 __pycache__/
@@ -21,3 +20,4 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+/spike/rust-client/target

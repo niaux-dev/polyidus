@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: pip install -r spike/requirements.txt
       - name: Build the site
         run: >
           python tools/build_site.py --out _site/

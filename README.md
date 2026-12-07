@@ -15,11 +15,11 @@ items as print-ready figures (SVG, PNG, PDF) and as web cards. A small Polyidus 
 turns it around and shows the item's record: stage and method, producer, sources, sign-offs,
 confidentiality and the change log. Its style presets are called **Phaedra**.
 
-Polyidus is planned as a Rust library (callable from Rust applications and, through bindings,
-from Python) with its own figure layout, and resvg and krilla for PNG and PDF.
+Polyidus is planned as a Python package built on matplotlib (with mplhep for the HEP look).
+Rust applications call it through a render worker in a separate process.
 
 See [PLAN.md](PLAN.md) for the plan. The [site](https://niaux-dev.github.io/polyidus/) shows the
-flip-card demo, rendered by the first spike (`spike/`).
+flip-card demo, rendered by the first spike (`spike/`) at every build.
 
 ## Licence
 

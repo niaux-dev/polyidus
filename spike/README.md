@@ -1,9 +1,17 @@
 # Spike (milestone 0)
 
-Throwaway proof of the rendering route in PLAN.md section 2: a Mneme item is laid out by our own
-code into SVG, then resvg writes PNG and svg2pdf writes PDF. Two styles, `daedalus` and `hep`.
-It made the figures in `site/demo/`. Removed once the real crates exist (milestone 2).
+Throwaway proof of the route in PLAN.md section 2: a Mneme item is drawn with matplotlib
+(mplhep for the `hep` preset) into SVG, PNG and PDF, and a Rust program calls the same code
+through a render worker in a separate process. Removed once the `polyidus` package exists
+(milestone 2).
 
 ```bash
-cargo run --release --manifest-path spike/Cargo.toml -- site/demo/hist1d_generated.mneme.json site/demo
+pip install -r spike/requirements.txt
+python spike/polyidus_spike.py render site/demo/hist1d_generated.mneme.json out/   # both presets, 3 formats
+
+# Rust app -> render worker (one JSON line per request and per answer)
+cargo run --release --manifest-path spike/rust-client/Cargo.toml -- \
+    spike/polyidus_spike.py out/ site/demo/*.mneme.json
 ```
+
+The site (`tools/build_site.py`) renders its demo figures with `polyidus_spike.render`.
