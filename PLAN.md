@@ -55,10 +55,10 @@ already exist. Rust applications use it through a **render worker in its own pro
 
 ### 2.2 Spike (done today)
 
-`spike/polyidus_spike.py` (about 200 lines) draws three Mneme conformance items
+`spike/polyidus_spike.py` (about 170 lines) draws three Mneme conformance items
 (`hist1d_generated`, `markers_extracted` with a band and log x, `line_generated` with a dashed
 series) with matplotlib 3.11 in two presets: `daedalus` (house look) and `hep` (mplhep ROOT
-style, scaled to a 4.8 × 3.6 in figure, Petroff palette). `spike/rust-client` is a 40-line Rust
+style, scaled to a 4.8 × 3.6 in figure, Petroff palette). `spike/rust-client` is a 30-line Rust
 program that starts the worker once (`polyidus_spike.py serve`) and sends one JSON line per
 figure. Results:
 
