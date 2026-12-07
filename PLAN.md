@@ -327,6 +327,8 @@ polyidus/
    errors; pinned environment (`uv.lock`); Rust tests through a real worker.
 4. **Web card**: `<polyidus-card>`, `polyidus card`, hover read-out, the site gallery built from
    it.
+   *Started early (2026-12-07)*: `polyidus.card` (server-side card HTML, CSS, icon, flip script;
+   no dependencies) so the Perdix gallery can show its figures as flip cards.
 5. **All marks**: `bar`, `cells` + colour bar, `contour`, `wedge`; multi-panel, ratio, twin y.
 6. **More presets**: `print-bw`, `office`, user presets from a file, palette checks
    (colour-blind, greyscale).

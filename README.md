@@ -18,6 +18,19 @@ confidentiality and the change log. Its style presets are called **Phaedra**.
 Polyidus is planned as a Python package built on matplotlib (with mplhep for the HEP look).
 Rust applications call it through a render worker in a separate process.
 
+The flip card already exists as a small, dependency-free module:
+
+```python
+import mneme, polyidus
+item = mneme.read("hist.mneme.json")
+page = polyidus.assets() + polyidus.card(item, figure="hist.svg",
+                                         downloads=[("Mneme", "hist.mneme.json")])
+```
+
+`assets()` (CSS, icon, flip script) goes on a page once; `card()` gives one card. The
+[Perdix gallery](https://niaux-dev.github.io/perdix/) uses it. Install with
+`pip install "polyidus @ git+https://github.com/niaux-dev/polyidus"`.
+
 See [PLAN.md](PLAN.md) for the plan. The [site](https://niaux-dev.github.io/polyidus/) shows the
 flip-card demo, rendered by the first spike (`spike/`) at every build.
 
