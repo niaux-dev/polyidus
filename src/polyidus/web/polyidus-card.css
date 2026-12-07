@@ -22,7 +22,7 @@
 .pcard a { color:inherit; text-decoration-color:var(--pcard-accent); text-underline-offset:2px; }
 .pcard code { font-family:var(--pcard-mono); font-size:.92em; }
 .pcard-inner { position:relative; height:100%; min-height:var(--pcard-min-height);
-  transition:transform .6s; transform-style:preserve-3d; }
+  transition:transform .6s, min-height .3s; transform-style:preserve-3d; }
 .pcard.is-flipped .pcard-inner { transform:rotateY(180deg); }
 @media (prefers-reduced-motion: reduce) { .pcard-inner { transition:none; } }
 .pcard-face { backface-visibility:hidden; -webkit-backface-visibility:hidden; background:var(--pcard-face);
@@ -64,4 +64,5 @@ a.pcard-fig:hover { border-color:var(--pcard-accent); }
   .pcard-flip svg { width:26px; height:26px; }
   .pcard dl { grid-template-columns:1fr; gap:1px; font-size:11.5px; }
   .pcard dt { padding-top:6px; }
+  .pcard .pcard-more { display:none; }
 }

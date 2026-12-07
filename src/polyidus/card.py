@@ -100,12 +100,12 @@ def _content(desc: dict) -> str:
     if panels > 1:
         bits.append(f"{panels} panels")
     if series:
-        bits.append(f'{len(series)} series <span class="pcard-detail">{_e(names)}</span>')
+        bits.append(f'{len(series)} series <span class="pcard-detail pcard-more">{_e(names)}</span>')
     axes = [p.get(a, {}).get("label") for p in desc.get("panels") or [] for a in ("x", "y")]
     axes = [a for a in axes if a]
     text = " · ".join(bits)
     if axes:
-        text += f'<div class="pcard-detail">{_e(" vs ".join(reversed(axes[:2])))}</div>'
+        text += f'<div class="pcard-detail pcard-more">{_e(" vs ".join(reversed(axes[:2])))}</div>'
     return text
 
 
