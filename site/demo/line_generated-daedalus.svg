@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#14171A" data-mneme-id="mneme:sha256:d6424b218aaf7a6c43856d2120c5b2fdda460f27881a8fa69c570d3a1def09ae" data-phaedra="daedalus">
+<metadata>{"mneme_id":"mneme:sha256:d6424b218aaf7a6c43856d2120c5b2fdda460f27881a8fa69c570d3a1def09ae","renderer":"polyidus-spike","phaedra":"daedalus"}</metadata>
+<defs><clipPath id="c"><rect x="70" y="25" width="385" height="275"/></clipPath></defs>
+<path d="M70.00 25V300M147.00 25V300M224.00 25V300M301.00 25V300M378.00 25V300M455.00 25V300M70 300.00H455M70 234.52H455M70 169.05H455M70 103.57H455M70 38.10H455" stroke="#D5D9DD" stroke-width="0.6" fill="none"/>
+<g clip-path="url(#c)">
+<polyline points="73.85,41.99 93.10,44.44 112.35,48.34 131.60,54.43 150.85,63.65 170.10,76.95 189.35,94.87 208.60,116.92 227.85,141.22 247.10,164.92 266.35,185.47 285.60,201.53 304.85,213.09 324.10,220.94 343.35,226.06 362.60,229.30 381.85,231.32 401.10,232.57 420.35,233.33 439.60,233.80" fill="none" stroke="#1b9e77" stroke-width="1.8" data-series="0"/>
+<polyline points="73.85,39.84 93.10,40.95 112.35,42.77 131.60,45.71 150.85,50.39 170.10,57.70 189.35,68.76 208.60,84.72 227.85,106.23 247.10,132.69 266.35,161.84 285.60,190.29 304.85,214.94 324.10,234.21 343.35,248.09 362.60,257.51 381.85,263.65 401.10,267.54 420.35,269.97 439.60,271.46" fill="none" stroke="#d95f02" stroke-width="1.8" stroke-dasharray="6 3" data-series="1"/>
+</g>
+<path d="M70 25V300H455" fill="none" stroke="#14171A" stroke-width="1"/>
+<path d="M70.00 300v6.0M147.00 300v6.0M224.00 300v6.0M301.00 300v6.0M378.00 300v6.0M455.00 300v6.0M70 300.00h-6.0M70 234.52h-6.0M70 169.05h-6.0M70 103.57h-6.0M70 38.10h-6.0" fill="none" stroke="#14171A" stroke-width="0.8"/>
+<text x="70.00" y="320.0" text-anchor="middle">0</text>
+<text x="147.00" y="320.0" text-anchor="middle">2</text>
+<text x="224.00" y="320.0" text-anchor="middle">4</text>
+<text x="301.00" y="320.0" text-anchor="middle">6</text>
+<text x="378.00" y="320.0" text-anchor="middle">8</text>
+<text x="455.00" y="320.0" text-anchor="middle">10</text>
+<text x="62.0" y="304.50" text-anchor="end">0.8</text>
+<text x="62.0" y="239.02" text-anchor="end">0.85</text>
+<text x="62.0" y="173.55" text-anchor="end">0.9</text>
+<text x="62.0" y="108.07" text-anchor="end">0.95</text>
+<text x="62.0" y="42.60" text-anchor="end">1</text>
+<text x="262.5" y="342" text-anchor="middle" font-size="14">threshold [ke]</text>
+<text transform="translate(20,162.5) rotate(-90)" text-anchor="middle" font-size="14">efficiency</text>
+<path d="M304 38.5h22" stroke="#1b9e77" stroke-width="1.8"/><text x="333" y="43">Layout B</text>
+<path d="M304 56.5h22" stroke="#d95f02" stroke-width="1.8"/><text x="333" y="61">Layout D</text>
+</svg>

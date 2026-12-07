@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#14171A" data-mneme-id="mneme:sha256:6de768dad6850a1fff948ca8c7acea28e8aad4190e4c65ecd2422cde5b8dda9f" data-phaedra="daedalus">
+<metadata>{"mneme_id":"mneme:sha256:6de768dad6850a1fff948ca8c7acea28e8aad4190e4c65ecd2422cde5b8dda9f","renderer":"polyidus-spike","phaedra":"daedalus"}</metadata>
+<defs><clipPath id="c"><rect x="70" y="25" width="385" height="275"/></clipPath></defs>
+<path d="M159.08 25V300M455.00 25V300M70 300.00H455M70 256.90H455M70 213.79H455M70 170.69H455M70 127.59H455M70 84.48H455M70 41.38H455" stroke="#D5D9DD" stroke-width="0.6" fill="none"/>
+<g clip-path="url(#c)">
+<g data-series="0" stroke="#E5531A" fill="#E5531A" stroke-width="1.2">
+<path d="M159.08 71.55V52.16"/>
+<circle cx="159.08" cy="62.93" r="3.2" data-x="10" data-y="11"/>
+<path d="M248.16 136.21V116.81"/>
+<circle cx="248.16" cy="127.59" r="3.2" data-x="20" data-y="8"/>
+<path d="M300.27 157.76V138.36"/>
+<circle cx="300.27" cy="149.14" r="3.2" data-x="30" data-y="7"/>
+<path d="M337.24 168.53V149.14"/>
+<circle cx="337.24" cy="159.91" r="3.2" data-x="40" data-y="6.5"/>
+<path d="M365.92 175.00V155.60"/>
+<circle cx="365.92" cy="166.38" r="3.2" data-x="50" data-y="6.2"/>
+<path d="M389.35 179.31V159.91"/>
+<circle cx="389.35" cy="170.69" r="3.2" data-x="60" data-y="6"/>
+</g>
+<polygon points="159.08,50.00 248.16,114.66 300.27,136.21 337.24,146.98 365.92,153.45 389.35,157.76 389.35,183.62 365.92,179.31 337.24,172.84 300.27,162.07 248.16,140.52 159.08,75.86" fill="#4E545B" fill-opacity="0.3" stroke="none" data-series="1"/>
+</g>
+<path d="M70 25V300H455" fill="none" stroke="#14171A" stroke-width="1"/>
+<path d="M159.08 300v6.0M455.00 300v6.0M70 300.00h-6.0M70 256.90h-6.0M70 213.79h-6.0M70 170.69h-6.0M70 127.59h-6.0M70 84.48h-6.0M70 41.38h-6.0" fill="none" stroke="#14171A" stroke-width="0.8"/>
+<text x="159.08" y="320.0" text-anchor="middle">10</text>
+<text x="455.00" y="320.0" text-anchor="middle">100</text>
+<text x="62.0" y="304.50" text-anchor="end">0</text>
+<text x="62.0" y="261.40" text-anchor="end">2</text>
+<text x="62.0" y="218.29" text-anchor="end">4</text>
+<text x="62.0" y="175.19" text-anchor="end">6</text>
+<text x="62.0" y="132.09" text-anchor="end">8</text>
+<text x="62.0" y="88.98" text-anchor="end">10</text>
+<text x="62.0" y="45.88" text-anchor="end">12</text>
+<text x="262.5" y="342" text-anchor="middle" font-size="14">p_T [GeV]</text>
+<text transform="translate(20,162.5) rotate(-90)" text-anchor="middle" font-size="14">σ(d0) [µm]</text>
+<circle cx="315" cy="38.5" r="3.2" fill="#E5531A"/><text x="333" y="43">data</text>
+<rect x="304" y="51.5" width="22" height="10" fill="#4E545B" fill-opacity="0.3"/><text x="333" y="61">simulation</text>
+</svg>

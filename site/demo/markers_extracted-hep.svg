@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#000000" data-mneme-id="mneme:sha256:6de768dad6850a1fff948ca8c7acea28e8aad4190e4c65ecd2422cde5b8dda9f" data-phaedra="hep">
+<metadata>{"mneme_id":"mneme:sha256:6de768dad6850a1fff948ca8c7acea28e8aad4190e4c65ecd2422cde5b8dda9f","renderer":"polyidus-spike","phaedra":"hep"}</metadata>
+<defs><clipPath id="c"><rect x="70" y="25" width="385" height="275"/></clipPath></defs>
+<g clip-path="url(#c)">
+<g data-series="0" stroke="#5790fc" fill="#5790fc" stroke-width="1.2">
+<path d="M159.08 71.55V52.16"/>
+<circle cx="159.08" cy="62.93" r="3.2" data-x="10" data-y="11"/>
+<path d="M248.16 136.21V116.81"/>
+<circle cx="248.16" cy="127.59" r="3.2" data-x="20" data-y="8"/>
+<path d="M300.27 157.76V138.36"/>
+<circle cx="300.27" cy="149.14" r="3.2" data-x="30" data-y="7"/>
+<path d="M337.24 168.53V149.14"/>
+<circle cx="337.24" cy="159.91" r="3.2" data-x="40" data-y="6.5"/>
+<path d="M365.92 175.00V155.60"/>
+<circle cx="365.92" cy="166.38" r="3.2" data-x="50" data-y="6.2"/>
+<path d="M389.35 179.31V159.91"/>
+<circle cx="389.35" cy="170.69" r="3.2" data-x="60" data-y="6"/>
+</g>
+<polygon points="159.08,50.00 248.16,114.66 300.27,136.21 337.24,146.98 365.92,153.45 389.35,157.76 389.35,183.62 365.92,179.31 337.24,172.84 300.27,162.07 248.16,140.52 159.08,75.86" fill="#f89c20" fill-opacity="0.3" stroke="none" data-series="1"/>
+</g>
+<path d="M70 25H455V300H70Z" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M159.08 300v-6.0M159.08 25v6.0M455.00 300v-6.0M455.00 25v6.0M70.00 300v-3.0M70.00 25v3.0M93.43 300v-3.0M93.43 25v3.0M113.24 300v-3.0M113.24 25v3.0M130.40 300v-3.0M130.40 25v3.0M145.54 300v-3.0M145.54 25v3.0M248.16 300v-3.0M248.16 25v3.0M300.27 300v-3.0M300.27 25v3.0M337.24 300v-3.0M337.24 25v3.0M365.92 300v-3.0M365.92 25v3.0M389.35 300v-3.0M389.35 25v3.0M409.16 300v-3.0M409.16 25v3.0M426.32 300v-3.0M426.32 25v3.0M441.46 300v-3.0M441.46 25v3.0M70 300.00h6.0M455 300.00h-6.0M70 256.90h6.0M455 256.90h-6.0M70 213.79h6.0M455 213.79h-6.0M70 170.69h6.0M455 170.69h-6.0M70 127.59h6.0M455 127.59h-6.0M70 84.48h6.0M455 84.48h-6.0M70 41.38h6.0M455 41.38h-6.0M70 291.38h3.0M455 291.38h-3.0M70 282.76h3.0M455 282.76h-3.0M70 274.14h3.0M455 274.14h-3.0M70 265.52h3.0M455 265.52h-3.0M70 248.28h3.0M455 248.28h-3.0M70 239.66h3.0M455 239.66h-3.0M70 231.03h3.0M455 231.03h-3.0M70 222.41h3.0M455 222.41h-3.0M70 205.17h3.0M455 205.17h-3.0M70 196.55h3.0M455 196.55h-3.0M70 187.93h3.0M455 187.93h-3.0M70 179.31h3.0M455 179.31h-3.0M70 162.07h3.0M455 162.07h-3.0M70 153.45h3.0M455 153.45h-3.0M70 144.83h3.0M455 144.83h-3.0M70 136.21h3.0M455 136.21h-3.0M70 118.97h3.0M455 118.97h-3.0M70 110.34h3.0M455 110.34h-3.0M70 101.72h3.0M455 101.72h-3.0M70 93.10h3.0M455 93.10h-3.0M70 75.86h3.0M455 75.86h-3.0M70 67.24h3.0M455 67.24h-3.0M70 58.62h3.0M455 58.62h-3.0M70 50.00h3.0M455 50.00h-3.0M70 32.76h3.0M455 32.76h-3.0" fill="none" stroke="#000000" stroke-width="0.96"/>
+<text x="159.08" y="320.0" text-anchor="middle">10</text>
+<text x="455.00" y="320.0" text-anchor="middle">100</text>
+<text x="62.0" y="304.50" text-anchor="end">0</text>
+<text x="62.0" y="261.40" text-anchor="end">2</text>
+<text x="62.0" y="218.29" text-anchor="end">4</text>
+<text x="62.0" y="175.19" text-anchor="end">6</text>
+<text x="62.0" y="132.09" text-anchor="end">8</text>
+<text x="62.0" y="88.98" text-anchor="end">10</text>
+<text x="62.0" y="45.88" text-anchor="end">12</text>
+<text x="455" y="342" text-anchor="end" font-size="14">p_T [GeV]</text>
+<text transform="translate(20,25) rotate(-90)" text-anchor="end" font-size="14">σ(d0) [µm]</text>
+<circle cx="315" cy="38.5" r="3.2" fill="#5790fc"/><text x="333" y="43">data</text>
+<rect x="304" y="51.5" width="22" height="10" fill="#f89c20" fill-opacity="0.3"/><text x="333" y="61">simulation</text>
+</svg>
