@@ -1,0 +1,23 @@
+# Rust
+/target
+/spike/target
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+*.so
+*.pyd
+build/
+dist/
+
+# outputs
+/_site/
+/out/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
