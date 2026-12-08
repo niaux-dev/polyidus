@@ -9,12 +9,17 @@ description = "Viewer library of Daedalus: Mneme items as print figures and flip
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.10"
-# The card module needs nothing but the standard library. The renderer (milestone 2) adds
+# Items are read and verified by mneme itself (pinned to the commit whose schema Polyidus is
+# tested against: main after PR 2, record core.method). The renderer (milestone 2) adds
 # matplotlib + mplhep.
-dependencies = []
+dependencies = [
+  "mneme @ git+https://github.com/niaux-dev/mneme@39e3e405740fb761ed763cca6dc4cf3b6629e0bd",
+]
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "jsonschema>=4.18"]
+# The flip test drives the cards in a real browser; it skips when Playwright is missing.
+browser = ["playwright>=1.45"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

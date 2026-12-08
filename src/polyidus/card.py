@@ -8,8 +8,10 @@ flip script) and then any number of `card()`s:
     html = polyidus.assets() + polyidus.card(item, figure="hist.svg",
                                              downloads=[("Mneme", "hist.mneme.json")])
 
-The item is a `mneme.Item` or the parsed JSON of a Mneme file (anything with `record` and
-`description`). Polyidus shows what it is given; access control is the catalogue's job.
+The item is anything `polyidus.items.view()` takes: a `mneme.Item`, the path of a `.mneme.json`
+or `.mneme.parquet` file, the parsed JSON of one, or a record and description from the catalogue.
+mneme verifies it first (`verify=False` skips that), so a card never shows a record mneme would
+refuse. Polyidus shows what it is given; access control is the catalogue's job.
 
 The CSS and JS are also plain files in `polyidus/web/` (`web_dir()`), for pages that link them
 instead of inlining. The planned `<polyidus-card>` web component will use the same markup.
@@ -21,6 +23,8 @@ import html
 from collections.abc import Callable, Iterable, Mapping
 from importlib import resources
 from typing import Any
+
+from .items import method_meaning, view
 
 ICON_ID = "polyidus-icon"
 
@@ -62,10 +66,9 @@ def assets() -> str:
 
 # --- the record, for the back ------------------------------------------------------------------
 
-def _parts(item) -> tuple[dict, dict]:
-    if isinstance(item, Mapping):
-        return item["record"], item.get("description") or {}
-    return item.record, getattr(item, "description", None) or {}
+# mneme's own default for an item whose level was never set (mneme.record.empty_labels). Only
+# reached with verify=False: a verified record always carries its level. Never "open".
+_UNKNOWN_LEVEL = {"level": "internal", "groups": []}
 
 
 def _when(s: str | None) -> str:
@@ -82,6 +85,8 @@ def _short(target: str) -> str:
 def _source(s: dict) -> str:
     loc = ", ".join(f"{k} {v}" for k, v in (s.get("locator") or {}).items())
     loc = f' <span class="pcard-detail">{_e(loc)}</span>' if loc else ""
+    if s.get("hash"):
+        loc += f' <span class="pcard-detail pcard-more" title="{_e(s["hash"])}">{_e(s["hash"][7:19])}…</span>'
     if s.get("kind") == "generator":
         seed = f' · seed {_e(s["seed"])}' if "seed" in s else ""
         return f'generator <b>{_e(s.get("tool", ""))}</b> {_e(s.get("version", ""))}{seed}{loc}'
@@ -109,23 +114,41 @@ def _content(desc: dict) -> str:
     return text
 
 
-def back(item, link_href: Callable[[str, str], str | None] | None = None) -> str:
+def _entry(e: dict) -> str:
+    """One log line: seq, action and what it changed (tag, level, link), who and when."""
+    d = e.get("data") or {}
+    what = {"signoff": d.get("tag"), "revoke": d.get("tag"), "classify": d.get("level"),
+            "link": d.get("rel"), "unlink": d.get("rel"),
+            "set": ", ".join(sorted(d)) if e["action"] == "set" else None}.get(e["action"])
+    what = f" {_e(what)}" if what else ""
+    return f'<li><code>{_e(e["seq"])}</code> {_e(e["action"])}{what} · {_e(e["by"])} · {_when(e.get("at"))}</li>'
+
+
+def back(item, link_href: Callable[[str, str], str | None] | None = None, *, verify: bool = True) -> str:
     """The record as a definition list, in the order of PLAN.md section 6."""
-    rec, desc = _parts(item)
+    return _back(*view(item, verify=verify), link_href)
+
+
+def _back(rec: dict, desc: dict, link_href) -> str:
     core, lab = rec["core"], rec["labels"]
     m = core.get("method")
-    stage = (f'<span class="pcard-chip s-{_e(core["stage"])}">{_e(core["stage"])}'
+    meaning = method_meaning(core["stage"], m["name"]) if m else None
+    stage = (f'<span class="pcard-chip s-{_e(core["stage"])}"'
+             + (f' title="{_e(meaning)}"' if meaning else "") + f'>{_e(core["stage"])}'
              + (f' · {_e(m["name"])}' if m else "") + "</span>")
     if m and m.get("detail"):
         stage += f'<div class="pcard-detail">{_e(m["detail"])}</div>'
-    conf = lab.get("confidentiality") or {"level": "open", "groups": []}
+    conf = lab.get("confidentiality") or _UNKNOWN_LEVEL
     level = (f'<span class="pcard-chip lvl-{_e(conf["level"])}">{_e(conf["level"])}'
              + (f' · {_e(", ".join(conf["groups"]))}' if conf.get("groups") else "") + "</span>")
     extra = []
     if lab.get("licence"):
         extra.append(f"licence {_e(lab['licence'])}")
-    if lab.get("retention"):
-        extra.append(f"keep until {_e(lab['retention'].get('until'))}")
+    ret = lab.get("retention") or {}
+    if ret.get("until"):
+        extra.append(f"keep until {_e(ret['until'])}")
+    if ret.get("policy"):
+        extra.append(f"retention {_e(ret['policy'])}")
     if extra:
         level += f'<div class="pcard-detail">{" · ".join(extra)}</div>'
     prod = core.get("producer") or {}
@@ -133,7 +156,9 @@ def back(item, link_href: Callable[[str, str], str | None] | None = None) -> str
     srcs = "".join(f"<li>{_source(s)}</li>" for s in core.get("sources", [])) or '<li class="pcard-none">none</li>'
     signs = "".join(
         f'<li><b>✓ {_e(s["tag"])}</b> · {_e(s["by"])}' + (f' ({_e(s["role"])})' if s.get("role") else "")
-        + f' · {_when(s.get("at"))}</li>' for s in lab.get("signoffs", [])) or '<li class="pcard-none">none yet</li>'
+        + f' · {_when(s.get("at"))}'
+        + (f'<div class="pcard-detail">{_e(s["note"])}</div>' if s.get("note") else "") + "</li>"
+        for s in lab.get("signoffs", [])) or '<li class="pcard-none">none yet</li>'
     links = []
     for x in lab.get("links", []):
         href = link_href(x["rel"], x["target"]) if link_href else None
@@ -141,8 +166,7 @@ def back(item, link_href: Callable[[str, str], str | None] | None = None) -> str
         if href:
             shown = f'<a href="{_e(href)}">{shown}</a>'
         links.append(f'<li>{_e(x["rel"])} {shown}</li>')
-    log = "".join(f'<li><code>{_e(e["seq"])}</code> {_e(e["action"])} · {_e(e["by"])} · {_when(e.get("at"))}</li>'
-                  for e in rec.get("log", []))
+    log = "".join(_entry(e) for e in rec.get("log", []))
     head = rec["log"][-1]["hash"] if rec.get("log") else ""
     rows = [("id", f'<code title="{_e(rec["id"])}">{_e(_short(rec["id"]))}</code>')]
     content = _content(desc)
@@ -175,7 +199,7 @@ def _button(title: str) -> str:
 def card(item, *, figure: str | None = None, figure_html: str | None = None, alt: str | None = None,
          title: str | None = None, href: str | None = None, note: str | None = None,
          downloads: Iterable[tuple[str, str]] = (), link_href: Callable[[str, str], str | None] | None = None,
-         attrs: Mapping[str, str] | None = None) -> str:
+         attrs: Mapping[str, str] | None = None, verify: bool = True) -> str:
     """HTML for one flip card.
 
     figure       URL of the rendered figure (SVG or PNG) shown on the front; or
@@ -186,12 +210,13 @@ def card(item, *, figure: str | None = None, figure_html: str | None = None, alt
     downloads    (label, url) pairs for the back footer (SVG, PNG, PDF, the Mneme file, ...).
     link_href    maps a record link (rel, target) to a URL, or None to show it as text.
     attrs        extra attributes on the card element (id, data-*).
+    verify       check the item with mneme first (default); raises mneme's error if it is refused.
     """
-    rec, desc = _parts(item)
+    rec, desc = view(item, verify=verify)
     core = rec["core"]
     kind = desc.get("kind") or core.get("type", "item")
     title = title or core.get("title") or desc.get("title") or kind
-    level = (rec["labels"].get("confidentiality") or {}).get("level", "open")
+    level = (rec["labels"].get("confidentiality") or _UNKNOWN_LEVEL)["level"]
     if figure_html is not None:
         fig_inner = figure_html
     elif figure:
@@ -211,5 +236,5 @@ def card(item, *, figure: str | None = None, figure_html: str | None = None, alt
             f'{fig}<footer>{note}</footer></section>'
             f'<section class="pcard-face pcard-back" aria-hidden="true" inert>'
             f'<header><h3>{_e(title)}</h3>{_button("Show the figure")}</header>'
-            f'{back(item, link_href)}' + (f'<footer>{dl}</footer>' if dl else "") + '</section>'
+            f'{_back(rec, desc, link_href)}' + (f'<footer>{dl}</footer>' if dl else "") + '</section>'
             f'</div></article>')
