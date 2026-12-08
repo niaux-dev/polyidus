@@ -46,10 +46,13 @@ def test_mapping_or_object():
 
 
 def test_escaping_and_link_href():
-    item = load(ITEMS[0])
-    item["record"]["core"]["title"] = '<script>alert("x")</script>'
-    item["record"]["labels"]["links"] = [{"rel": "rendered_as", "target": "b/fig.png"},
-                                         {"rel": "derived_from", "target": "mneme:sha256:" + "ab" * 32}]
+    # A real record (made by mneme, so it verifies) with a hostile title and two links.
+    import mneme
+    d = load(ITEMS[0])
+    item = mneme.plot_item(d["description"], d["data"], stage="generated", producer={"tool": "test"},
+                           confidentiality={"level": "open"}, title='<script>alert("x")</script>',
+                           links=[{"rel": "rendered_as", "target": "b/fig.png"},
+                                  {"rel": "derived_from", "target": "mneme:sha256:" + "ab" * 32}])
     html = polyidus.card(item, figure='x".svg', link_href=lambda rel, t: t if rel == "rendered_as" else None)
     assert "<script>" not in html and "&lt;script&gt;" in html
     assert 'src="x&quot;.svg"' in html

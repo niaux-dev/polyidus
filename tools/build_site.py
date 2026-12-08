@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import html
-import json
 import shutil
 import sys
 from datetime import datetime, timezone
@@ -17,6 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))  # run from a checkout without installing
+
+import mneme  # noqa: E402
 
 from polyidus.card import assets, card  # noqa: E402
 ASSETS = ROOT / "site" / "assets"
@@ -49,16 +50,16 @@ def _logo() -> str:
     return f'<div class="logo light">{svg("light")}</div><div class="logo dark">{svg("dark")}</div>'
 
 
-def _card(name: str, item: dict, style: str) -> str:
+def _card(name: str, item: mneme.Item, style: str) -> str:
     stem = f"demo/{name}-{style}"
     downloads = [(x.upper(), f"{stem}.{x}") for x in FORMATS] + [("Mneme", f"demo/{name}.mneme.json")]
-    return card(item, figure=f"{stem}.svg", alt=f"{item['record']['core'].get('title', name)}, {style} preset",
+    return card(item, figure=f"{stem}.svg", alt=f"{item.record['core'].get('title', name)}, {style} preset",
                 downloads=downloads)
 
 
 def render(commit: str, run_url: str) -> str:
     names = sorted(p.name[: -len(".mneme.json")] for p in DEMO.glob("*.mneme.json"))
-    items = {n: json.loads((DEMO / f"{n}.mneme.json").read_text()) for n in names}
+    items = {n: mneme.read(DEMO / f"{n}.mneme.json") for n in names}   # verified by mneme
     sections = []
     for style, blurb in STYLES.items():
         cards = "".join(_card(n, items[n], style) for n in names)
@@ -79,7 +80,8 @@ def build(out: Path, commit: str = "", run_url: str = "") -> Path:
     shutil.copytree(DEMO, out / "demo", dirs_exist_ok=True)
     spike = _spike()
     for src in sorted(DEMO.glob("*.mneme.json")):
-        item = json.loads(src.read_text())
+        it = mneme.read(src)
+        item = {"record": it.record, "description": it.description, "data": it.data}  # the spike takes plain JSON
         stem = src.name[: -len(".mneme.json")]
         for style in STYLES:
             for fmt in FORMATS:

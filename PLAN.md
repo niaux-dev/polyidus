@@ -139,7 +139,7 @@ for the same protocol (a shared render service for the Daedalus front end) can c
 | Plotting | matplotlib (PSF-based licence) | pinned |
 | HEP look, fonts | mplhep (MIT), mplhep_data (TeX Gyre fonts, GUST licence) | ROOT base style for `hep` |
 | Presets | TOML (`tomllib`, standard library) | |
-| Mneme | `mneme` from git | |
+| Mneme | `mneme` from git, pinned to a commit | reads and verifies every item; also brings pyarrow |
 | Rust client | serde, serde_json; no Python linking | |
 
 ### 3.4 Fonts and labels
@@ -327,15 +327,18 @@ polyidus/
    errors; pinned environment (`uv.lock`); Rust tests through a real worker.
 4. **Web card**: `<polyidus-card>`, `polyidus card`, hover read-out, the site gallery built from
    it.
-   *Started early (2026-12-07)*: `polyidus.card` (server-side card HTML, CSS, icon, flip script;
-   no dependencies) so the Perdix gallery can show its figures as flip cards.
+   *Started early (2026-12-07)*: `polyidus.card` (server-side card HTML, CSS, icon, flip script)
+   so the Perdix gallery can show its figures as flip cards. Since 2026-12-08 it reads items
+   through the pinned `mneme` package (`polyidus.items.view`) and verifies them; Polyidus keeps
+   no copy of the Mneme format. Bumping the pin is how Polyidus follows a Mneme change.
 5. **All marks**: `bar`, `cells` + colour bar, `contour`, `wedge`; multi-panel, ratio, twin y.
 6. **More presets**: `print-bw`, `office`, user presets from a file, palette checks
    (colour-blind, greyscale).
 7. **Overlays** (Rhadamanthys groundwork): layers, roles, residual panel, source underlay.
 8. Optional: interactive card mode (plotly.js), HTTP mode for the worker.
 
-Tables follow when Mneme has `mneme/table/1`.
+Tables follow when Mneme has `mneme/table/1`. Until then there are no table items to show:
+`polyidus.items.view` refuses any content schema other than `mneme/plot/1`.
 
 ## 11. Needs from other components
 
