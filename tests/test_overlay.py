@@ -188,11 +188,21 @@ def test_view_html(tmp_path):
     assert 'src="data:image/svg+xml;base64,' in html
     assert re.search(r'aspect-ratio:288 / 216', html)
     assert 'type="range"' in html and 'value="50"' in html
+    # the redraw's own axes and its original-style version, hidden in the middle
+    assert re.search(r'class="pover-axes" src="data:image/svg\+xml;base64,[^"]+" alt="" style="opacity:0"', html)
+    assert re.search(r'class="pover-styled" src="data:image/svg\+xml;base64,[^"]+"[^>]*style="opacity:0"', html)
+    assert 'data-styled="false"' in html and 'data-end="false"' in html
     # both at full opacity in the middle; ends show one of them
     assert 'style="opacity:1"' in html
-    ends = overlay.view(item, source="fig.png", redraw_src="red.svg", fade=0)
-    assert 'src="red.svg"' in ends and 'value="0"' in ends
+    ends = overlay.view(item, source="fig.png", redraw_src="red.svg", axes_src="axes.svg",
+                        styled_src="styled.svg", fade=0)
+    assert 'src="red.svg"' in ends and 'src="axes.svg"' in ends and 'src="styled.svg"' in ends
+    assert 'value="0"' in ends
     assert re.search(r'class="pover-redraw"[^>]*style="opacity:0"', ends)
+    end = overlay.view(item, source="fig.png", fade=1)
+    assert 'data-end="true"' in end
+    assert re.search(r'class="pover-src"[^>]*style="opacity:0"', end)
+    assert re.search(r'class="pover-axes"[^>]*style="opacity:1"', end)
 
 
 def test_view_on_a_card(tmp_path):
@@ -217,3 +227,87 @@ def test_composite(tmp_path):
     src_only = overlay.composite(item, pdf, tmp_path / "src.png", fade=0)
     img = np.asarray(Image.open(src_only).convert("RGB")).astype(int)
     assert ((img[..., 0] > 150) & (img[..., 1] < 80) & (img[..., 2] > 60)).sum() == 0
+
+
+def _rgba(red):
+    return np.asarray(Image.open(io.BytesIO(red.data)).convert("RGBA"))
+
+
+def test_axes_layer_draws_frame_ticks_and_titles(tmp_path):
+    """The redraw's axes: the frame on the source's frame, tick labels and axis titles."""
+    pdf, item = _line_figure(tmp_path)
+    svg = overlay.redraw(item, layer="axes").data.decode()
+    assert ">x<" in svg and ">y<" in svg                     # axis titles from the description
+    assert "10^{" in svg or "10<" in svg or "mathdefault" in svg   # log tick labels
+    assert overlay.COLOR.lower() not in svg.lower()           # no data in this layer
+    # the frame sits on the source's frame: its pixels lie on the source's ink
+    src = np.asarray(Image.open(io.BytesIO(overlay.render_source(pdf))).convert("L")) < 160
+    rgba = _rgba(overlay.redraw(item, layer="axes", fmt="png"))
+    loc = item.record["core"]["sources"][0]["locator"]["frames"][0]["bbox"]
+    H = rgba.shape[0]
+    x0, x1 = round(loc[0] * 2), round(loc[2] * 2)
+    row = H - round(loc[1] * 2)                                 # bottom spine, page y up
+    spine = rgba[row - 1:row + 2, x0 + 10:x1 - 10, 3] > 128
+    assert spine.any(axis=0).mean() > 0.95
+    assert src[row - 2:row + 3, x0 + 10:x1 - 10].any(axis=0).mean() > 0.95
+
+
+def test_shared_axis_labelled_once(tmp_path):
+    """A ratio panel under the main one: the x tick labels and title only on the lower one."""
+    fig, (a, b) = plt.subplots(2, 1, figsize=(4, 4), sharex=True, gridspec_kw={"height_ratios": [3, 1]})
+    a.set_xlim(0, 10), a.set_ylim(0, 25), b.set_ylim(0.5, 1.5)
+    W, H = 288.0, 288.0
+    frames = []
+    for i, ax in enumerate((a, b)):
+        bb = ax.get_position()
+        frames.append({"panel": i, "bbox": [bb.x0 * W, bb.y0 * H, bb.x1 * W, bb.y1 * H],
+                       "x": {"along": "x", "scale": "linear", "edges": [0, 10]},
+                       "y": {"along": "y", "scale": "linear", "edges": list(ax.get_ylim())}})
+    plt.close(fig)
+    desc = {"schema": "mneme/plot/1", "kind": "ratio",
+            "panels": [{"x": {"label": "Qmain", "scale": "linear"}, "y": {"label": "N", "scale": "linear"}},
+                       {"x": {"label": "Qratio", "scale": "linear"}, "y": {"label": "r", "scale": "linear"}}],
+            "series": [{"name": "h", "mark": "hist"}, {"name": "r", "mark": "markers", "panel": 1}]}
+    data = {"series": [0, 1], "x": [None, 5.0], "x_lo": [0.0, None], "x_hi": [10.0, None], "y": [3.0, 1.0]}
+    item = _item(desc, data, {"page": 0, "page_size": [W, H], "frames": frames})
+    svg = overlay.redraw(item, layer="axes").data.decode()
+    assert ">Qratio<" in svg and ">Qmain<" not in svg
+
+
+def test_styled_layer_uses_the_original_style(tmp_path):
+    pdf, item = _line_figure(tmp_path)
+    desc = dict(item.description)
+    desc["series"] = [{"name": "curve", "mark": "line",
+                       "style": {"color": "#1b9e77", "dash": [5.55, 2.4], "marker": True}}]
+    styled = _item(desc, item.data, item.record["core"]["sources"][0]["locator"])
+    svg = overlay.redraw(styled, layer="styled").data.decode()
+    assert "#1b9e77" in svg.lower() and overlay.COLOR.lower() not in svg.lower()
+    assert "stroke-dasharray: 5.55,2.4" in svg                 # dashes in points, as drawn
+    # and still on the source's drawing
+    src = np.asarray(Image.open(io.BytesIO(overlay.render_source(pdf))).convert("L")) < 160
+    drawn = _rgba(overlay.redraw(styled, layer="styled", fmt="png"))[..., 3] > 200
+    near = src.copy()
+    for dy in (-2, -1, 0, 1, 2):
+        for dx in (-2, -1, 0, 1, 2):
+            near |= np.roll(np.roll(src, dy, 0), dx, 1)
+    assert near[drawn].mean() > 0.97
+    # no style recorded: the ink colour
+    plain = overlay.redraw(item, layer="styled").data.decode()
+    assert overlay.INK.lower() in plain.lower()
+
+
+def test_unknown_layer(tmp_path):
+    _, item = _line_figure(tmp_path)
+    with pytest.raises(ValueError, match="layer"):
+        overlay.redraw(item, layer="colours")
+
+
+def test_composite_end_has_axes_and_style(tmp_path):
+    pdf, item = _hist_figure(tmp_path)
+    out = overlay.composite(item, pdf, tmp_path / "end.png", fade=1)
+    img = np.asarray(Image.open(out).convert("RGB")).astype(int)
+    dark = (img.sum(axis=2) < 150)
+    assert dark.sum() > 500                      # the redrawn frame, ticks and labels
+    styled = overlay.composite(item, pdf, tmp_path / "styled.png", fade=1, styled=True)
+    img = np.asarray(Image.open(styled).convert("RGB")).astype(int)
+    assert ((img[..., 0] > 150) & (img[..., 1] < 80) & (img[..., 2] > 60)).sum() == 0   # no check colour

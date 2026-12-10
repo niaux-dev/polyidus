@@ -44,7 +44,9 @@ where each panel sat on the source page (its document source's `locator`: page s
 axis directions and the values at the frame edges). `polyidus.overlay` uses it to redraw the
 item's numbers exactly where the source drew them and lays the redraw over the source page; a
 fader goes from the source alone (left) through both (middle) to the redraw alone (right), so a
-validator sees at a glance whether the numbers match the drawing.
+validator sees at a glance whether the numbers match the drawing. At the right end the redraw
+has its own axes, and a click on the fader's handle switches it to the original's colours,
+dashes and markers (the handle fills) and back.
 
 ```python
 from pathlib import Path
@@ -57,7 +59,8 @@ html = polyidus.assets() + polyidus.card("fig01.mneme.json",
 overlay.composite("fig01.mneme.json", "fig01.pdf", "check.png")        # the same, as a still
 ```
 
-`overlay.redraw()` gives the redraw alone (a transparent page as SVG, PNG or PDF, deterministic).
+`overlay.redraw()` gives the redraw alone (a transparent page as SVG, PNG or PDF, deterministic),
+as one of three layers: `data` (the check colour), `axes`, `styled` (the original's style).
 Lines, markers with error bars, histograms (stacked too), bands, bars and 2D cells are placed;
 a pie has no axes to place by and is refused. Needs `pip install "polyidus[overlay]"`
 (matplotlib, and pypdfium2 to render a PDF page).
