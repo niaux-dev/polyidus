@@ -109,24 +109,66 @@ def test_overlay_fader(browser, tmp_path):
     page.goto((tmp_path / "ov.html").as_uri())
 
     def opacities():
-        return page.evaluate("""() => [".pover-src", ".pover-redraw"].map(
+        return page.evaluate("""() => [".pover-src", ".pover-axes", ".pover-redraw", ".pover-styled"].map(
             s => Number(getComputedStyle(document.querySelector(s)).opacity))""")
 
+    def state():
+        return page.evaluate("""() => { const b = document.querySelector(".pover");
+            return [b.dataset.end, b.dataset.styled, b.querySelector(".pover-mode").textContent]; }""")
+
     src, red = page.locator(".pover-src"), page.locator(".pover-redraw")
-    assert opacities() == [1, 1]
-    # image and redraw cover the same box, so the redraw lines up with the source
-    assert src.bounding_box() == red.bounding_box()
+    assert opacities() == [1, 0, 1, 0]
+    # image and the redraw layers cover the same box, so the redraw lines up with the source
+    boxes = [page.locator(s).bounding_box() for s in (".pover-src", ".pover-axes", ".pover-redraw", ".pover-styled")]
+    assert all(b == boxes[0] for b in boxes)
     assert page.evaluate("() => document.querySelector('.pover-src').naturalWidth") > 0
     fader = page.locator(".pover-fader")
     fader.fill("0")
-    assert opacities() == [1, 0]
-    fader.fill("100")
-    assert opacities() == [0, 1]
+    assert opacities() == [1, 0, 0, 0]
     fader.fill("75")
-    assert opacities() == [0.5, 1]
+    assert opacities() == [0.5, 0.5, 1, 0]          # the redraw's axes come in as the source goes
+    fader.fill("100")
+    assert opacities() == [0, 1, 1, 0]
+    assert state() == ["true", "false", "overlay"]
+
+    # a click on the handle at the end: the original style, and back
+    box = fader.bounding_box()
+    handle = (box["x"] + box["width"] - 8, box["y"] + box["height"] / 2)
+    page.mouse.click(*handle)
+    assert fader.input_value() == "100"
+    assert opacities() == [0, 1, 0, 1]
+    assert state() == ["true", "true", "original style"]
+    def thumb_centre():
+        """Brightness of the handle's centre: hollow (light) in overlay mode, filled when styled."""
+        from io import BytesIO
+
+        import numpy as np
+        from PIL import Image
+        png = page.screenshot(clip={"x": handle[0] - 1, "y": handle[1] - 1, "width": 3, "height": 3})
+        return float(np.asarray(Image.open(BytesIO(png)).convert("L")).mean())
+
+    styled_thumb = thumb_centre()
+    page.mouse.click(*handle)
+    assert opacities() == [0, 1, 1, 0]
+    assert state() == ["true", "false", "overlay"]
+    assert styled_thumb < 80 < thumb_centre()        # the handle shows which mode is on
+    # the keyboard does the same; leaving the end goes back to the overlay colours
     fader.focus()
+    page.keyboard.press("Enter")
+    assert state()[1:] == ["true", "original style"]
+    page.keyboard.press("ArrowLeft")
+    assert fader.input_value() == "99" and state()[:2] == ["false", "false"]
+    assert opacities()[3] == 0
+    # a drag that ends at the end does not switch the style
+    fader.fill("40")
+    page.mouse.move(box["x"] + 0.4 * box["width"], handle[1])
+    page.mouse.down()
+    page.mouse.move(*handle, steps=5)
+    page.mouse.up()
+    if fader.input_value() == "100":
+        assert state()[1] == "false"
     page.keyboard.press("Home")
-    assert opacities() == [1, 0]
+    assert opacities() == [1, 0, 0, 0]
     page.locator("#ov .pcard-front .pcard-flip").click()
     assert "is-flipped" in page.locator("#ov").get_attribute("class")
     assert errors == []

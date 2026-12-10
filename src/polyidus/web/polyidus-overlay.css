@@ -1,11 +1,32 @@
 /* Polyidus overlay: a redraw of extracted data over its source figure, with a fader. */
-.pover { width:100%; display:flex; flex-direction:column; gap:6px; }
+.pover { width:100%; display:flex; flex-direction:column; gap:6px; --pover-ink:#14171A; }
 .pover-stage { position:relative; width:100%; background:#FFFFFF; }
 .pover-stage img { position:absolute; inset:0; width:100%; height:100%; max-width:none; max-height:none;
   object-fit:fill; display:block; }
 .pover-ctl { display:flex; align-items:center; gap:8px; font:11px/1.2 var(--pcard-mono, ui-monospace, monospace);
   color:var(--pcard-muted, #4E545B); padding:0 4px 4px; }
 .pover-r { color:var(--pover-color, #D6006F); }
-.pover-fader { flex:1; accent-color:var(--pover-color, #D6006F); min-width:60px; }
 .pover-note { margin:0 4px 4px; font-size:11px; color:var(--pcard-muted, #4E545B); }
 .pcard-fig .pover { align-self:stretch; }
+
+/* the fader: a plain track and a round handle; at the redraw end the handle is a button that
+   switches the redraw between the check colour (hollow ring) and the original style (filled) */
+.pover-fader { flex:1; min-width:60px; margin:0; height:18px; background:transparent; cursor:pointer;
+  -webkit-appearance:none; appearance:none; }
+.pover-fader:focus-visible { outline:2px solid var(--pover-color, #D6006F); outline-offset:2px; border-radius:9px; }
+.pover-fader::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:#C9CED3; }
+.pover-fader::-moz-range-track { height:4px; border-radius:2px; background:#C9CED3; }
+.pover-fader::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:16px; height:16px;
+  margin-top:-6px; border-radius:50%; background:#FFFFFF; border:3px solid var(--pover-color, #D6006F);
+  box-sizing:border-box; }
+.pover-fader::-moz-range-thumb { width:16px; height:16px; border-radius:50%; background:#FFFFFF;
+  border:3px solid var(--pover-color, #D6006F); box-sizing:border-box; }
+.pover[data-end="true"] .pover-fader::-webkit-slider-thumb { box-shadow:0 0 0 3px rgba(214,0,111,.18); }
+.pover[data-end="true"] .pover-fader::-moz-range-thumb { box-shadow:0 0 0 3px rgba(214,0,111,.18); }
+.pover[data-styled="true"] .pover-fader::-webkit-slider-thumb { background:var(--pover-ink); border-color:var(--pover-ink); }
+.pover[data-styled="true"] .pover-fader::-moz-range-thumb { background:var(--pover-ink); border-color:var(--pover-ink); }
+
+.pover-mode { border:1px solid currentColor; border-radius:9px; padding:1px 7px; white-space:nowrap; opacity:.45;
+  box-sizing:border-box; width:calc(14ch + 18px); text-align:center; flex:none; }  /* fixed: the handle must not move when it changes */
+.pover[data-end="true"] .pover-mode { opacity:1; color:var(--pover-color, #D6006F); }
+.pover[data-styled="true"] .pover-mode { opacity:1; color:#FFFFFF; background:var(--pover-ink); border-color:var(--pover-ink); }
