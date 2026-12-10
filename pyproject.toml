@@ -18,6 +18,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "jsonschema>=4.18"]
+# Overlay of an extracted item on its source figure (polyidus.overlay): matplotlib draws the
+# redraw, pypdfium2 (Apache-2.0/BSD) renders a PDF source page.
+overlay = ["matplotlib>=3.8", "pypdfium2>=4.30"]
 # The flip test drives the cards in a real browser; it skips when Playwright is missing.
 browser = ["playwright>=1.45"]
 
