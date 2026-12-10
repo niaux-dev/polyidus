@@ -37,6 +37,31 @@ on a page once; `card()` gives one card. The
 [Perdix gallery](https://niaux-dev.github.io/perdix/) uses it. Install with
 `pip install "polyidus @ git+https://github.com/niaux-dev/polyidus"`.
 
+### Overlay: check an extraction against its source
+
+An item that [Lynceus](https://github.com/niaux-dev/lynceus) extracted from a figure records
+where each panel sat on the source page (its document source's `locator`: page size, frame box,
+axis directions and the values at the frame edges). `polyidus.overlay` uses it to redraw the
+item's numbers exactly where the source drew them and lays the redraw over the source page; a
+fader goes from the source alone (left) through both (middle) to the redraw alone (right), so a
+validator sees at a glance whether the numbers match the drawing.
+
+```python
+from pathlib import Path
+import polyidus
+from polyidus import overlay
+
+Path("fig01.png").write_bytes(overlay.render_source("fig01.pdf"))      # the source page
+html = polyidus.assets() + polyidus.card("fig01.mneme.json",
+                                         figure_html=overlay.view("fig01.mneme.json", source="fig01.png"))
+overlay.composite("fig01.mneme.json", "fig01.pdf", "check.png")        # the same, as a still
+```
+
+`overlay.redraw()` gives the redraw alone (a transparent page as SVG, PNG or PDF, deterministic).
+Lines, markers with error bars, histograms (stacked too), bands, bars and 2D cells are placed;
+a pie has no axes to place by and is refused. Needs `pip install "polyidus[overlay]"`
+(matplotlib, and pypdfium2 to render a PDF page).
+
 See [PLAN.md](PLAN.md) for the plan. The [site](https://niaux-dev.github.io/polyidus/) shows the
 flip-card demo, rendered by the first spike (`spike/`) at every build.
 

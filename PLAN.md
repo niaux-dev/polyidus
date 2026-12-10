@@ -335,6 +335,10 @@ polyidus/
 6. **More presets**: `print-bw`, `office`, user presets from a file, palette checks
    (colour-blind, greyscale).
 7. **Overlays** (Rhadamanthys groundwork): layers, roles, residual panel, source underlay.
+   *Started early (2026-12-10)*: `polyidus.overlay` lays a redraw of an extracted item over its
+   source page with a fader (section 8, points 2 and 3). The placement comes from the item's
+   document source `locator`, which Lynceus writes (page size; per panel the frame box, each
+   axis's page direction, scale and values at the frame edges), so Mneme needs no change.
 8. Optional: interactive card mode (plotly.js), HTTP mode for the worker.
 
 Tables follow when Mneme has `mneme/table/1`. Until then there are no table items to show:
@@ -344,7 +348,8 @@ Tables follow when Mneme has `mneme/table/1`. Until then there are no table item
 
 - **Mneme**: `$…$` in labels or a `label_tex` field (3.4); structured calibration on extracted
   items (8); blob items for rendered figures (7); tables (`mneme/table/1`).
-- **Lynceus**: write its axis calibration into the extracted item's record (8).
+- **Lynceus**: write its axis calibration into the extracted item's record (8). *Done
+  2026-12-10* as the document source's `locator` (page size and frames).
 - **Rhadamanthys**: which sign-off tags are required per stage, so the card can show what is
   missing.
 

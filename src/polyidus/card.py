@@ -60,8 +60,10 @@ def icon_symbol() -> str:
 
 
 def assets() -> str:
-    """Everything a page needs once for its cards: <style>, the icon symbol and <script>."""
-    return f"<style>\n{css()}</style>\n{icon_symbol()}\n<script>\n{js()}</script>\n"
+    """Everything a page needs once for its cards and overlays: <style>, the icon symbol and
+    <script>."""
+    return (f"<style>\n{css()}{_web('polyidus-overlay.css')}</style>\n{icon_symbol()}\n"
+            f"<script>\n{js()}{_web('polyidus-overlay.js')}</script>\n")
 
 
 # --- the record, for the back ------------------------------------------------------------------
@@ -82,8 +84,18 @@ def _short(target: str) -> str:
     return target
 
 
+def _locator(loc: dict) -> str:
+    """The locator in words: page, figure, ...; a placement on the page (page_size, frames,
+    written by Lynceus for overlays) as a count, not as numbers."""
+    bits = [f"{k} {v}" for k, v in loc.items() if k not in ("page_size", "frames")]
+    if loc.get("frames"):
+        n = len(loc["frames"])
+        bits.append(f"placed on the page ({n} frame{'s' if n > 1 else ''})")
+    return ", ".join(bits)
+
+
 def _source(s: dict) -> str:
-    loc = ", ".join(f"{k} {v}" for k, v in (s.get("locator") or {}).items())
+    loc = _locator(s.get("locator") or {})
     loc = f' <span class="pcard-detail">{_e(loc)}</span>' if loc else ""
     if s.get("hash"):
         loc += f' <span class="pcard-detail pcard-more" title="{_e(s["hash"])}">{_e(s["hash"][7:19])}…</span>'

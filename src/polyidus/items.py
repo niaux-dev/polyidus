@@ -75,3 +75,18 @@ def view(item: Any, *, verify: bool = True) -> tuple[dict, dict]:
 def method_meaning(stage: str, name: str) -> str | None:
     """What a method name means, from mneme's vocabulary (mneme.METHODS)."""
     return mneme.METHODS.get(stage, {}).get(name)
+
+
+def item_with_data(item: Any, *, verify: bool = True) -> mneme.Item:
+    """The whole item, data included (a ``mneme.Item``, an item file's path, or its parsed JSON),
+    verified by mneme by default. For views that draw the numbers, not just the record."""
+    if isinstance(item, (str, PathLike)):
+        return mneme.read(item, verify=verify)
+    if isinstance(item, Mapping) and "mneme" in item:
+        item = _mitem.from_json(json.dumps(item))
+    if not isinstance(item, mneme.Item):
+        raise ItemError("drawing needs the item's data: give a mneme.Item, an item file or its "
+                        "parsed JSON (a record and description alone have no numbers)")
+    if verify:
+        item.verify()
+    return item
